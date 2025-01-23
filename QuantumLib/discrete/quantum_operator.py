@@ -4,7 +4,7 @@ import numpy as np
 class QuantumOperator:
 
     def __init__(self, matrix):
-        self.matrix = np.array(matrix, dtype=np.complex_)
+        self.matrix = np.array(matrix, dtype=np.complex128)
         self.dagger = self.matrix.conj().T
         if self.matrix.shape[0] != self.matrix.shape[1]:
             raise ValueError("The input matrix must be square.")
@@ -86,18 +86,74 @@ class QuantumOperator:
         return QuantumOperator(self.matrix @ other.matrix + other.matrix @ self.matrix)
 
     def acting_on(self, state):
+        """
+        Apply the quantum operator to a quantum state.
+
+        Parameters:
+            state (QuantumState): The state to which the operator is applied.
+
+        Returns:
+            QuantumState: The resulting state after the operator acts on the input state.
+
+        Raises:
+            TypeError: If the input is not a QuantumState object.
+            ValueError: If the dimensions of the operator and state do not match.
+        """
+        from quantum_state import (
+            QuantumState,  # Local import to avoid circular dependency
+        )
+
         if not isinstance(state, QuantumState):
             raise TypeError("The input state must be a QuantumState object.")
         if state.dim != self.dim:
             raise ValueError("The state and operator must have the same dimensions.")
+
+        # Apply the operator
         return QuantumState(self.matrix @ state.vector)
 
-    def expectation_value(self, state):
+    def acting_on(self, state):
+        """
+        Apply the quantum operator to a quantum state.
+
+        Parameters:
+            state (QuantumState): The state to which the operator is applied.
+
+        Returns:
+            QuantumState: The resulting state after the operator acts on the input state.
+
+        Raises:
+            TypeError: If the input is not a QuantumState object.
+            ValueError: If the dimensions of the operator and state do not match.
+        """
+        from quantum_state import (
+            QuantumState,  # Local import to avoid circular dependency
+        )
+
         if not isinstance(state, QuantumState):
             raise TypeError("The input state must be a QuantumState object.")
         if state.dim != self.dim:
             raise ValueError("The state and operator must have the same dimensions.")
-        return (state.dagger @ (self @ state)).item()
+
+        # Apply the operator
+        return QuantumState(self.matrix @ state.vector)
+
+    def common_eigenstates(self, other):
+        if not isinstance(other, QuantumOperator):
+            raise TypeError(
+                "Common eigenstates are only defined between QuantumOperators."
+            )
+        if self.dim != other.dim:
+            raise ValueError(
+                "Quantum operators must have the same dimensions to find common eigenstates."
+            )
+        common_states = []
+        for i in range(self.dim):
+            for j in range(self.dim):
+                if np.allclose(self.eigenvalues[i], other.eigenvalues[j]):
+                    common_states.append(
+                        (self.eigenvectors[:, i], other.eigenvectors[:, j])
+                    )
+        return common_states
 
     def __add__(self, other):
         if not isinstance(other, QuantumOperator) and not isinstance(
@@ -176,24 +232,48 @@ class QuantumOperator:
             raise TypeError("Division is only defined for scalars.")
 
     def __matmul__(self, other):
+        """
+        Perform matrix multiplication (@) between the QuantumOperator and another object.
+
+        Parameters:
+            other (QuantumOperator or QuantumState): The object to multiply with.
+
+        Returns:
+            QuantumOperator or QuantumState:
+                - QuantumOperator if another QuantumOperator is multiplied.
+                - QuantumState if a QuantumState is multiplied.
+
+        Raises:
+            ValueError: If the dimensions do not match.
+            TypeError: If the operand type is unsupported.
+        """
+        # Import QuantumState locally to avoid circular dependency
+        from quantum_state import QuantumState
+
+        # Case 1: Operator acting on Operator
         if isinstance(other, QuantumOperator):
             if self.dim != other.dim:
                 raise ValueError(
-                    "Operators must have the same dimensions to be multiplied."
+                    f"Operators must have the same dimensions to be multiplied: {self.dim} vs {other.dim}."
                 )
             new_matrix = self.matrix @ other.matrix
             return QuantumOperator(new_matrix)
+
+        # Case 2: Operator acting on State
         elif isinstance(other, QuantumState):
             if self.dim != other.dim:
                 raise ValueError(
-                    "Operator and state dimensions do not match: Operator ({}) vs State ({}).".format(
-                        self.dim, other.dim
-                    )
+                    f"Operator and state dimensions do not match: Operator ({self.dim}) vs State ({other.dim})."
                 )
+
             new_vector = self.matrix @ other.vector
             return QuantumState(new_vector)
+
+        # Case 3: Unsupported operand type
         else:
-            return NotImplemented
+            raise TypeError(
+                f"Unsupported operand type for matmul: {type(other).__name__}. Expected QuantumOperator or QuantumState."
+            )
 
     def __rmatmul__(self, other):
         """
@@ -209,8 +289,11 @@ class QuantumOperator:
 
         Raises:
             ValueError: If dimensions do not match.
-            NotImplemented: If the left operand type is not supported.
+            TypeError: If the operand type is unsupported.
         """
+        # Import QuantumState locally to avoid circular dependency
+        from quantum_state import QuantumState
+
         if isinstance(other, QuantumState):
             # Case 1: Bra state acting on the operator: ⟨ψ|O
             if not other.is_bra:
@@ -218,9 +301,9 @@ class QuantumOperator:
                     "A ket state cannot act on an operator from the left. Use a bra state instead."
                 )
 
-            if self.dim != other.vector.shape[1]:
+            if self.dim != other.dim:
                 raise ValueError(
-                    f"Operator and state dimensions do not match: Operator ({self.dim}) vs State ({other.vector.shape[1]})."
+                    f"Operator and state dimensions do not match: Operator ({self.dim}) vs State ({other.dim})."
                 )
 
             new_vector = other.vector @ self.matrix
@@ -238,7 +321,6 @@ class QuantumOperator:
             return QuantumOperator(new_matrix)
 
         else:
-            return NotImplemented
-
-    def __neg__(self):
-        return -1 * self
+            raise TypeError(
+                f"Unsupported operand type for reverse matmul: {type(other).__name__}. Expected QuantumState or QuantumOperator."
+            )

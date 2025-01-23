@@ -14,14 +14,14 @@ class QuantumState:
             ValueError: If the vector is not a valid one-dimensional or single-row/column array.
             ValueError: If the state_type is not "ket" or "bra".
         """
-        self.vector = np.array(vector, dtype=np.complex_)
+        self.vector = np.array(vector, dtype=np.complex128)
 
         # Validate state_type
         if state_type not in {"ket", "bra"}:
             raise ValueError("state_type must be either 'ket' or 'bra'.")
         self.state_type = state_type
 
-        # Validate vector shape
+        # Standardize the shape
         if self.vector.ndim == 1:
             # Reshape 1D array to column for ket or row for bra
             self.vector = (
@@ -30,20 +30,24 @@ class QuantumState:
                 else self.vector.reshape((1, -1))
             )
         elif self.vector.ndim == 2:
-            # Ensure one dimension equals 1
-            if self.vector.shape[0] != 1 and self.vector.shape[1] != 1:
+            # Ensure shape matches state_type
+            if self.state_type == "ket" and self.vector.shape[1] != 1:
                 raise ValueError(
-                    "The input vector must be one-dimensional or a single row/column array."
+                    "For state_type 'ket', the vector must be a single column."
                 )
-            # Reshape based on state_type
-            self.vector = self.vector if self.state_type == "ket" else self.vector.T
+            if self.state_type == "bra" and self.vector.shape[0] != 1:
+                raise ValueError(
+                    "For state_type 'bra', the vector must be a single row."
+                )
         else:
             raise ValueError(
                 "The input vector must be one-dimensional or a single row/column array."
             )
 
-        # Set the dimension of the state
-        self.dim = self.vector.shape[0]
+        # Set dimension attribute
+        self.dim = (
+            self.vector.shape[0] if self.state_type == "ket" else self.vector.shape[1]
+        )
 
         # Normalize the state
         self.normalize()
@@ -74,8 +78,14 @@ class QuantumState:
         # Flip the state_type
         new_state_type = "bra" if self.is_ket else "ket"
 
+        # Explicitly reshape the vector to the correct form
+        if new_state_type == "bra":
+            new_vector = self.vector.conj().T.reshape(1, -1)  # Ensure row vector
+        else:
+            new_vector = self.vector.conj().T.reshape(-1, 1)  # Ensure column vector
+
         # Return a new QuantumState with the conjugate transpose and flipped type
-        return QuantumState(self.vector.conj().T, state_type=new_state_type)
+        return QuantumState(new_vector, state_type=new_state_type)
 
     def outer(self, other):
         """
@@ -104,15 +114,18 @@ class QuantumState:
             raise ValueError("The right state must be a bra for an outer product.")
 
         # Ensure dimensions match
-        if self.dim != other.dim:
+        if self.dim != other.vector.shape[1]:
             raise ValueError(
                 "Outer product requires states of the same dimension: {} vs {}.".format(
-                    self.dim, other.dim
+                    self.dim, other.vector.shape[1]
                 )
             )
 
         # Compute the outer product |ψ⟩⟨φ|
         outer_matrix = self.vector @ other.vector
+
+        # Import QuantumOperator locally
+        from quantum_operator import QuantumOperator
 
         # Return as a QuantumOperator
         return QuantumOperator(outer_matrix)
@@ -145,10 +158,10 @@ class QuantumState:
             raise ValueError("The right state must be a ket for an inner product.")
 
         # Ensure dimensions match
-        if left_state.dim != other.dim:
+        if left_state.vector.shape[1] != other.dim:
             raise ValueError(
                 "Inner product requires states of the same dimension: {} vs {}.".format(
-                    left_state.dim, other.dim
+                    left_state.vector.shape[1], other.dim
                 )
             )
 
@@ -157,36 +170,42 @@ class QuantumState:
         return inner_product
 
     def __add__(self, other):
-        if isinstance(other, QuantumState):
-            if self.vector.shape != other.vector.shape:
-                raise ValueError(
-                    "Quantum states must have the same dimensions to be added."
-                )
-            new_vector = self.vector + other.vector
-            new_vector /= np.linalg.norm(new_vector)
-            return QuantumState(new_vector, self.state_type)
-        else:
-            return NotImplemented
+        if not isinstance(other, QuantumState):
+            raise TypeError("Addition is only defined between QuantumState objects.")
+        if self.state_type != other.state_type:
+            raise ValueError("Addition requires states of the same type.")
+        if self.dim != other.dim:
+            raise ValueError("Dimensions of the states must match.")
+
+        # Add vectors
+        new_vector = self.vector + other.vector
+
+        # Return a new QuantumState with the correct state_type
+        return QuantumState(new_vector, state_type=self.state_type)
 
     def __sub__(self, other):
-        if isinstance(other, QuantumState):
-            if self.vector.shape != other.vector.shape:
-                raise ValueError(
-                    "Quantum states must have the same dimensions to be subtracted."
-                )
-            new_vector = self.vector - other.vector
-            new_vector /= np.linalg.norm(new_vector)
-            return QuantumState(new_vector, self.state_type)
-        else:
-            return NotImplemented
+        if not isinstance(other, QuantumState):
+            raise TypeError("Subtraction is only defined between QuantumState objects.")
+        if self.state_type != other.state_type:
+            raise ValueError("Subtraction requires states of the same type.")
+        if self.dim != other.dim:
+            raise ValueError("Dimensions of the states must match.")
+
+        # Subtract vectors
+        new_vector = self.vector - other.vector
+
+        # Return a new QuantumState with the correct state_type
+        return QuantumState(new_vector, state_type=self.state_type)
 
     def __mul__(self, scalar):
-        if isinstance(scalar, (int, float, complex)):
-            new_vector = self.vector * scalar
-            new_vector /= np.linalg.norm(new_vector)
-            return QuantumState(new_vector, self.state_type)
-        else:
-            return NotImplemented
+        if not isinstance(scalar, (int, float, complex)):
+            raise TypeError("QuantumState can only be multiplied by a scalar.")
+
+        # Multiply vector by the scalar
+        new_vector = scalar * self.vector
+
+        # Return a new QuantumState with the same state_type
+        return QuantumState(new_vector, state_type=self.state_type)
 
     def __rmul__(self, scalar):
         return self.__mul__(scalar)
@@ -227,6 +246,10 @@ class QuantumState:
                     )
                 # Outer product: |ψ⟩⟨φ|
                 outer_matrix = self.vector @ other.vector
+
+                # Import QuantumOperator locally
+                from quantum_operator import QuantumOperator
+
                 return QuantumOperator(outer_matrix)
 
             # Invalid cases
@@ -307,6 +330,10 @@ class QuantumState:
                         )
                     )
                 outer_matrix = other.vector @ self.vector
+
+                # Import QuantumOperator locally
+                from quantum_operator import QuantumOperator
+
                 return QuantumOperator(outer_matrix)
 
             else:
