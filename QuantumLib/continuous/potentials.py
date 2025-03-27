@@ -16,7 +16,6 @@ class TIPotentials_1D:
         well_min (float): The left boundary of the well.
         well_max (float): The right boundary of the well.
         V0 (float): The potential outside the well (simulating infinity with a large value).
-
         Returns:
         np.ndarray: The potential values at each grid point.
         """
@@ -28,13 +27,11 @@ class TIPotentials_1D:
     def finite_square_well(x_grid, well_min=0.0, well_max=1.0, V0=10):
         """
         Defines a finite square well potential.
-
         Parameters:
         x_grid (array-like): The spatial grid.
         well_min (float): The left boundary of the well.
         well_max (float): The right boundary of the well.
         V0 (float): The potential outside the well.
-
         Returns:
         np.ndarray: The potential values at each grid point.
         """
@@ -53,7 +50,6 @@ class TIPotentials_1D:
         x_grid (array-like): The spatial grid.
         k (float): The spring constant.
         x0 (float): The center of the potential.
-
         Returns:
         np.ndarray: The potential values at each grid point.
         """
@@ -70,7 +66,6 @@ class TIPotentials_1D:
         x_grid (array-like): The spatial grid.
         a (float): The quartic coefficient.
         b (float): The quadratic coefficient.
-
         Returns:
         np.ndarray: The potential values at each grid point.
         """
@@ -80,12 +75,10 @@ class TIPotentials_1D:
     def barrier_potential(x_grid, center=0.0, width=0.1, height=20.0):
         """
         Defines a step barrier potential.
-
         Parameters:
         x_grid (array-like): The spatial grid.
         center (float): The location of the step.
         height (float): The potential height beyond the step.
-
         Returns:
         np.ndarray: The potential values at each grid point.
         """
@@ -97,12 +90,10 @@ class TIPotentials_1D:
     def step_barrier_potential(x_grid, center=0.0, height=20.0):
         """
         Defines a step barrier potential.
-
         Parameters:
         x_grid (array-like): The spatial grid.
         center (float): The location of the step.
         height (float): The potential height beyond the step.
-
         Returns:
         np.ndarray: The potential values at each grid point.
         """
@@ -122,7 +113,6 @@ class TIPotentials_1D:
         center (float): The center of the barrier.
         sigma (float): The standard deviation controlling barrier width.
         height (float): The peak height of the barrier.
-
         Returns:
         np.ndarray: The potential values at each grid point.
         """
@@ -139,7 +129,6 @@ class TIPotentials_1D:
         x_grid (array-like): The spatial grid.
         V0 (float): The amplitude of the potential.
         k (float): The wave number determining periodicity.
-
         Returns:
         np.ndarray: The potential values at each grid point.
         """
@@ -159,7 +148,6 @@ class TDPotentials_1D:
     def infinite_square_well_td(well_min=0.0, well_max=1.0, V0=1e6):
         """
         Returns a time-independent infinite square well potential function V(x, t).
-
         Parameters:
         - well_min: Left boundary of the well.
         - well_max: Right boundary of the well.
@@ -204,7 +192,6 @@ class TDPotentials_1D:
     def harmonic_oscillator_td(k0=1.0, omega=1.0, x0=0.0):
         """
         Returns a harmonic oscillator potential with a time-dependent stiffness coefficient.
-
         Parameters:
         - k0: Base stiffness coefficient.
         - omega: Frequency of oscillation of k(t).
@@ -224,7 +211,6 @@ class TDPotentials_1D:
     def double_well_td(a=1.0, b=5.0, omega=0.5):
         """
         Returns a double-well potential with a time-dependent well depth.
-
         Parameters:
         - a: Coefficient of x^4 term.
         - b: Base coefficient of x^2 term.
@@ -244,7 +230,6 @@ class TDPotentials_1D:
     def moving_barrier_td(center0=0.0, speed=0.1, width=0.1, height=20.0):
         """
         Returns a rectangular barrier potential that moves over time.
-
         Parameters:
         - center0: Initial center position of the barrier.
         - speed: Velocity of movement.
@@ -265,7 +250,6 @@ class TDPotentials_1D:
     def moving_step_barrier(x0=0.0, v=0.1, height=20.0):
         """
         Returns a step potential that moves to the right over time.
-
         Parameters:
         - x0: Initial position of the step.
         - v: Velocity of movement.
@@ -285,7 +269,6 @@ class TDPotentials_1D:
     def gaussian_barrier_td(center0=0.0, sigma=0.1, height=20.0, omega=1.0):
         """
         Returns a Gaussian barrier potential with an oscillating height.
-
         Parameters:
         - center0: Center position of the Gaussian barrier.
         - sigma: Width parameter of the Gaussian.
@@ -306,7 +289,6 @@ class TDPotentials_1D:
     def periodic_potential_td(V0=10.0, k=2 * np.pi, omega=1.0):
         """
         Returns a periodic potential that oscillates in time.
-
         Parameters:
         - V0: Amplitude of the potential.
         - k: Wave number.
@@ -478,7 +460,6 @@ class TDPotentials2D:
     def infinite_square_well_2d_td(x_min=0.0, x_max=1.0, y_min=0.0, y_max=1.0, V0=1e6):
         """
         Defines a time-independent 2D infinite square well potential.
-
         Parameters:
         - x_min, x_max: Boundaries in the x-direction.
         - y_min, y_max: Boundaries in the y-direction.
@@ -546,7 +527,6 @@ class TDPotentials2D:
     def moving_barrier_2d(x0=0.0, y0=0.0, vx=0.1, vy=0.0, sigma=0.1, height=20.0):
         """
         Defines a Gaussian barrier moving in the xy-plane with velocity (vx, vy).
-
         Parameters:
         - x0, y0: Initial position of the barrier.
         - vx, vy: Velocities in the x and y directions.

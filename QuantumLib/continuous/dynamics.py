@@ -28,12 +28,10 @@ class TISchrodinger1D:
         -----------
         grid : ndarray
             A 1D numpy array representing the spatial grid points.
-
         V : function or ndarray
             Either:
             - A function `V(x)` that returns the potential at given positions.
             - A fixed 1D numpy array representing the potential.
-
         num_eigenstates : int, optional (default=10)
             Number of lowest energy eigenstates to compute.
         """
@@ -62,7 +60,6 @@ class TISchrodinger1D:
     def _construct_hamiltonian(self):
         """
         Constructs the Hamiltonian matrix for the discretized Schrödinger equation.
-
         Returns:
         --------
         scipy.sparse.csr_matrix
@@ -259,7 +256,6 @@ class TDSchrodinger1D:
         energies : list of float
             The expectation values of the Hamiltonian at each time step.
         """
-
         wavefunctions = []
         energies = []
         psi_current = self.psi.psi.copy()
@@ -581,7 +577,6 @@ class TISchrodinger2D:
         -----------
         N : int
             Number of grid points.
-
         d : float
             Grid spacing.
 
