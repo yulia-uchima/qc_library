@@ -1,299 +1,93 @@
-# Schrödinger Equation Solver
+# Proyecto Final computacional
 
-## Introduction
-The Schrödinger equation is the fundamental equation of motion in quantum mechanics, describing the evolution of quantum states in a given physical system. In its most general form, the time-dependent Schrödinger equation (TDSE) is given by:
 
-$$ i \hbar \frac{d}{dt} | \Psi (t) \rangle = \hat{H} | \Psi (t) \rangle $$
 
-where:
-- $|\Psi (t) \rangle$ is the state vector of the quantum system.
-- $\hat{H}$ is the Hamiltonian operator, representing the total energy of the system.
-- $\hbar$ is the reduced Planck's constant.
+## Getting started
 
-For a single non-relativistic particle in a potential $V(\mathbf{r}, t)$, the Hamiltonian is given by:
+To make it easy for you to get started with GitLab, here's a list of recommended next steps.
 
-$$ \hat{H} = \frac{\hat{p}^2}{2m} + V(\mathbf{r}, t) $$
+Already a pro? Just edit this README.md and make it your own. Want to make it easy? [Use the template at the bottom](#editing-this-readme)!
 
-where $ \hat{p} $ is the momentum operator and $ m $ is the mass of the particle.
+## Add your files
 
-If the Hamiltonian does not explicitly depend on time, we can separate the temporal and spatial components, leading to the time-independent Schrödinger equation (TISE):
-
-$$ \hat{H} | \Psi \rangle = E | \Psi \rangle $$
-
-where $ E $ are the eigenvalues of the Hamiltonian, representing the allowed energy levels.
-
-## Wavefunction Representation
-The wavefunction is the projection of the quantum state onto a specific basis. In the position basis, the wavefunction is:
-
-$$ \Psi(\mathbf{r}, t) = \langle \mathbf{r} | \Psi (t) \rangle $$
-
-This function contains all the information about the system and satisfies the Schrödinger equation in its position representation:
-
-$$ i \hbar \frac{\partial}{\partial t} \Psi (\mathbf{r}, t) = \left[ -\frac{\hbar^2}{2m} \nabla^2 + V(\mathbf{r}, t) \right] \Psi (\mathbf{r}, t) $$
-
-where $ \nabla^2 $ is the Laplacian operator.
-
-## Discrete vs. Continuous Case
-Depending on the nature of the potential, the energy spectrum can be either discrete or continuous:
-
-1. **Discrete Spectrum**: Occurs in systems with bound states, such as:
-   - Infinite and finite potential wells.
-   - Hydrogen atom.
-   - Harmonic oscillator.
-
-2. **Continuous Spectrum**: Occurs in systems where the particle is free or has an unconfined potential:
-   - Free particle ($ V(x) = 0 $).
-   - Finite barrier potential (for $ E > V $).
-   - Repulsive Coulomb potential.
-
-Some systems exhibit both discrete and continuous spectra, such as the finite well and the hydrogen atom (where bound states have discrete energies, while ionized states have a continuous spectrum).
-
-## Numerical Solution Using the Crank-Nicolson Method
-To solve the Schrödinger equation numerically, we discretize space and time using a finite-difference method. The Crank-Nicolson method provides a stable and accurate approach for solving the time-dependent Schrödinger equation.
-
-In one dimension, the discretized form of the wavefunction evolution is given by:
-
-$$ (I + \frac{i \Delta t}{2 \hbar} H) \Psi^{n+1} = (I - \frac{i \Delta t}{2 \hbar} H) \Psi^n $$
-
-where:
-- $ \Psi^n $ represents the wavefunction at time step $ n $.
-- $ H $ is the discretized Hamiltonian matrix.
-- $ \Delta t $ is the time step.
-- $ I $ is the identity matrix.
-
-This system of equations is solved at each time step using numerical linear algebra techniques (e.g., LU decomposition or iterative solvers).
-
-### Extension to 2D
-In two dimensions, the Schrödinger equation takes the form:
-
-$$ i \hbar \frac{\partial}{\partial t} \Psi (x, y, t) = \left[ -\frac{\hbar^2}{2m} \left( \frac{\partial^2}{\partial x^2} + \frac{\partial^2}{\partial y^2} \right) + V(x, y, t) \right] \Psi (x, y, t) $$
-
-Using finite differences, the Laplacian is approximated as:
-
-$$ \frac{\partial^2 \Psi}{\partial x^2} \approx \frac{\Psi_{i+1,j}^n - 2\Psi_{i,j}^n + \Psi_{i-1,j}^n}{\Delta x^2} $$
-
-$$ \frac{\partial^2 \Psi}{\partial y^2} \approx \frac{\Psi_{i,j+1}^n - 2\Psi_{i,j}^n + \Psi_{i,j-1}^n}{\Delta y^2} $$
-
-Thus, the Crank-Nicolson scheme in 2D leads to a matrix equation similar to the 1D case, but now with a larger system of equations due to the additional spatial dimension.
-
-## Implementation and Code Structure
-This project provides a numerical solver for the Schrödinger equation in 1D and 2D, using the Crank-Nicolson method for time evolution. The implementation is structured as follows:
+- [ ] [Create](https://docs.gitlab.com/ee/user/project/repository/web_editor.html#create-a-file) or [upload](https://docs.gitlab.com/ee/user/project/repository/web_editor.html#upload-a-file) files
+- [ ] [Add files using the command line](https://docs.gitlab.com/ee/gitlab-basics/add-file.html#add-a-file-using-the-command-line) or push an existing Git repository with the following command:
 
 ```
-QuantumLib/
-├── continuous/
-│   ├── continuous_quantum_operator.py
-│   ├── dynamics1d.py
-│   ├── quantum_wavefunction.py
-├── discrete/
-│   ├── __init__.py
-│   ├── quantum_operator.py
-│   ├── quantum_state.py
-│   ├── test.py
-└── requirements.txt
+cd existing_repo
+git remote add origin https://gitlab.com/miguel.revelo1/proyecto-final-computacional.git
+git branch -M main
+git push -uf origin main
 ```
 
-### Running the Solver
-To run the simulations, first install dependencies:
+## Integrate with your tools
 
-```bash
-pip install -r requirements.txt
-```
+- [ ] [Set up project integrations](https://gitlab.com/miguel.revelo1/proyecto-final-computacional/-/settings/integrations)
 
-Then, execute the solver script:
+## Collaborate with your team
 
-```bash
-python dynamics.py
-```
+- [ ] [Invite team members and collaborators](https://docs.gitlab.com/ee/user/project/members/)
+- [ ] [Create a new merge request](https://docs.gitlab.com/ee/user/project/merge_requests/creating_merge_requests.html)
+- [ ] [Automatically close issues from merge requests](https://docs.gitlab.com/ee/user/project/issues/managing_issues.html#closing-issues-automatically)
+- [ ] [Enable merge request approvals](https://docs.gitlab.com/ee/user/project/merge_requests/approvals/)
+- [ ] [Set auto-merge](https://docs.gitlab.com/ee/user/project/merge_requests/merge_when_pipeline_succeeds.html)
 
+## Test and Deploy
 
-# Quantum Schrödinger Equation Solver
+Use the built-in continuous integration in GitLab.
 
-## Usage of the Library
+- [ ] [Get started with GitLab CI/CD](https://docs.gitlab.com/ee/ci/quick_start/index.html)
+- [ ] [Analyze your code for known vulnerabilities with Static Application Security Testing (SAST)](https://docs.gitlab.com/ee/user/application_security/sast/)
+- [ ] [Deploy to Kubernetes, Amazon EC2, or Amazon ECS using Auto Deploy](https://docs.gitlab.com/ee/topics/autodevops/requirements.html)
+- [ ] [Use pull-based deployments for improved Kubernetes management](https://docs.gitlab.com/ee/user/clusters/agent/)
+- [ ] [Set up protected environments](https://docs.gitlab.com/ee/ci/environments/protected_environments.html)
 
-### Definition of a Quantum Operator
-The library provides a class for defining quantum mechanical operators that act on wavefunctions. These operators include momentum, Hamiltonian, and expectation values.
+***
 
-#### **QuantumOperator Class**
-```python
-class QuantumOperator:
-    """
-    A class that provides quantum mechanical operators for wavefunctions,
-    including momentum, Hamiltonian, and expectation values.
-    """
-```
-##### **Example Usage:**
-```python
-def op(x):
-    return np.exp(h(x))
+# Editing this README
 
-psi_op = QuantumOperator.apply_operator(psi, op)
-psi.inner_product(psi_op)
-```
+When you're ready to make this README your own, just edit this file and use the handy template below (or feel free to structure it however you want - this is just a starting point!). Thanks to [makeareadme.com](https://www.makeareadme.com/) for this template.
 
-## Quantum Wavefunctions
-The `QuantumWavefunction` class defines a wavefunction in a given basis. To define a wavefunction, a spatial (or momentum) grid is required. For one-dimensional cases, the `QuantumWavefunction1D` class is used, and for two-dimensional cases, `QuantumWavefunction2D` is applied.
+## Suggestions for a good README
 
-### **QuantumWavefunction1D**
-```python
-x_grid = np.linspace(-10, 10, 1000)
-psi_x = np.exp(-(x_grid**2) / 2) / np.pi**0.25
-state = QuantumWavefunction1D(x_grid, psi_x)
-```
-This object inherits attributes that allow for:
-- Normalization verification:
-```python
-state.normalize()
-```
-- Inner product calculation:
-```python
-state.inner_product(another_wavefunction)
-```
-- Switching between position and momentum representations:
-```python
-state.switch_to_momentum_space()
-state.switch_to_position_space()
-```
-- Expectation value computation:
-```python
-state.expectation_value(operator)
-```
-- Applying an operator to the wavefunction:
-```python
-state.apply_operator(operator)
-```
+Every project is different, so consider which of these sections apply to yours. The sections used in the template are suggestions for most open source projects. Also keep in mind that while a README can be too long and detailed, too long is better than too short. If you think your README is too long, consider utilizing another form of documentation rather than cutting out information.
 
-### **QuantumWavefunction2D**
-```python
-x_grid = np.linspace(-10, 10, 100)
-y_grid = np.linspace(-10, 10, 100)
-X, Y = np.meshgrid(x_grid, y_grid, indexing="ij")
+## Name
+Choose a self-explaining name for your project.
 
-function = np.exp(-((X) ** 2 + (Y) ** 2) / 2) * np.exp(2j * (X[0] + Y[0]))
-state = QuantumWavefunction2D(x_grid, y_grid, function)
-```
-This inherits the same properties as the 1D wavefunction class.
+## Description
+Let people know what your project can do specifically. Provide context and add a link to any reference visitors might be unfamiliar with. A list of Features or a Background subsection can also be added here. If there are alternatives to your project, this is a good place to list differentiating factors.
 
-## Solving the Schrödinger Equation
+## Badges
+On some READMEs, you may see small images that convey metadata, such as whether or not all the tests are passing for the project. You can use Shields to add some to your README. Many services also have instructions for adding a badge.
 
-### **Time-Independent and Time-Dependent Cases**
-The library includes the `dynamics` module, which provides implementations for solving both the Time-Independent and Time-Dependent Schrödinger Equation (TISE and TDSE).
+## Visuals
+Depending on what you are making, it can be a good idea to include screenshots or even a video (you'll frequently see GIFs rather than actual videos). Tools like ttygif can help, but check out Asciinema for a more sophisticated method.
 
-#### **Importing Solvers:**
-```python
-from dynamics import TDSchrodinger2D, TISchrodinger2D, TDSchrodinger1D, TISchrodinger1D
-```
+## Installation
+Within a particular ecosystem, there may be a common way of installing things, such as using Yarn, NuGet, or Homebrew. However, consider the possibility that whoever is reading your README is a novice and would like more guidance. Listing specific steps helps remove ambiguity and gets people to using your project as quickly as possible. If it only runs in a specific context like a particular programming language version or operating system or has dependencies that have to be installed manually, also add a Requirements subsection.
 
-Once a wavefunction is defined as the initial state, the equation is solved based on whether the potential is time-dependent or not.
+## Usage
+Use examples liberally, and show the expected output if you can. It's helpful to have inline the smallest example of usage that you can demonstrate, while providing links to more sophisticated examples if they are too long to reasonably include in the README.
 
-- **For time-independent problems:**
-  - Use `TISchrodinger1D` for 1D cases.
-  - Use `TISchrodinger2D` for 2D cases.
-- **For time-dependent problems:**
-  - Use `TDSchrodinger1D` for 1D cases.
-  - Use `TDSchrodinger2D` for 2D cases.
+## Support
+Tell people where they can go to for help. It can be any combination of an issue tracker, a chat room, an email address, etc.
 
-##### **Example Usage (1D Time-Independent Schrödinger Equation)**
-```python
-x_grid = np.linspace(-3, 3, 1000)
-V = lambda x: 0.5 * x**2
+## Roadmap
+If you have ideas for releases in the future, it is a good idea to list them in the README.
 
-schrodinger = TISchrodinger1D(x_grid, V)
-```
+## Contributing
+State if you are open to contributions and what your requirements are for accepting them.
 
-##### **Example Usage (1D Time-Dependent Schrödinger Equation)**
-```python
-x_grid = np.linspace(-10, 10, 1000)
-time_grid = np.linspace(0, 10, 1000)
-V = lambda x: 0.5 * x**2
+For people who want to make changes to your project, it's helpful to have some documentation on how to get started. Perhaps there is a script that they should run or some environment variables that they need to set. Make these steps explicit. These instructions could also be useful to your future self.
 
-schrodinger = TDSchrodinger1D(x_grid, V, time_grid, psi_0=initial_state)
-```
+You can also document commands to lint the code or run tests. These steps help to ensure high code quality and reduce the likelihood that the changes inadvertently break something. Having instructions for running tests is especially helpful if it requires external setup, such as starting a Selenium server for testing in a browser.
 
-##### **Example Usage (2D Time-Independent Schrödinger Equation)**
-```python
-x = np.linspace(-5, 5, 500)
-y = np.linspace(-5, 5, 500)
+## Authors and acknowledgment
+Show your appreciation to those who have contributed to the project.
 
-def V(x, y):
-    return 0.5 * (4 * x**2 + 25 * y**2)
+## License
+For open source projects, say how it is licensed.
 
-schrodinger = TISchrodinger2D(x, y, V, num_eigenstates=5)
-```
-
-##### **Example Usage (2D Time-Dependent Schrödinger Equation)**
-```python
-x = np.linspace(-5, 5, 100)
-y = np.linspace(-5, 5, 100)
-t = np.linspace(0, 15, 100)
-X, Y = np.meshgrid(x, y, indexing="ij")
-
-def V(x, y, t):
-    return 0.5 * (x**2 + y**2) + 0.1 * np.sin(2 * np.pi * t)
-
-schrodinger = TDSchrodinger2D(x, y, t, psi0, V)
-```
-
-##### **Visualization**
-Once the solution is obtained, the wavefunction and probability density can be visualized.
-```python
-schrodinger.plot_wavefunction()
-schrodinger.plot_probability_density()
-schrodinger.plot_energy()
-```
-
-## Implemented Potentials
-The library includes a module for predefined potential functions.
-```python
-from potentials import TIPotentials2D, TDPotentials2D, TIPotentials1D, TDPotentials1D
-```
-### **Examples of Available Potentials:**
-```python
-infinite = TIPotentials2D.infinite_square_well_2d(x_min=-5, x_max=5, y_min=-5, y_max=5, V0=1e6)
-harmonic = TIPotentials2D.harmonic_oscillator_2d()
-gaussian_barrier = TIPotentials2D.gaussian_barrier_2d()
-double_well = TIPotentials2D.double_well_2d()
-square_barrier = TIPotentials2D.square_barrier_2d(x_min=-5, x_max=5, y_min=-5, y_max=5, height=20)
-
-```
-
-### **Example: Infinite Square Well Potential**
-
-Below, we show the evolution of a Gaussian wave packet inside an infinite square well potential.
-
-#### **Wavefunction Evolution**
-The wavefunction consists of its real and imaginary components evolving over time.
-
-![Wavefunction Evolution](QuantumLib/continuous/images/wavefunctions.gif)
-
-#### **Probability Density Evolution**
-This GIF represents the probability density \(|\psi|^2\) changing over time.
-
-![Probability Density Evolution](QuantumLib/continuous/images/probability_density.gif)
-
-#### **Code Example**
-The following code simulates a wave packet inside a 2D infinite square well potential:
-
-```python
-from potentials import TDPotentials2D
-
-# Define the potential
-infinite_square_well = TDPotentials2D.infinite_square_well_2d_td(
-    x_min=-5, x_max=5, y_min=-5, y_max=5, V0=1e6
-)
-
-# Solve the time-dependent Schrödinger equation
-schrodinger_infinite_square_well = TDSchrodinger2D(
-    x_grid, y_grid, time_grid, psi0, infinite_square_well
-)
-
-# Evolve the system
-wavefunctions = schrodinger_infinite_square_well.evolve()
-
-# Generate visualizations
-schrodinger_infinite_square_well.plot_wavefunction(wavefunctions, save_as="wavefunctions.gif")
-schrodinger_infinite_square_well.plot_probability_density(wavefunctions, save_as="probability_density.gif")
-
-
-
-
+## Project status
+If you have run out of energy or time for your project, put a note at the top of the README saying that development has slowed down or stopped completely. Someone may choose to fork your project or volunteer to step in as a maintainer or owner, allowing your project to keep going. You can also make an explicit request for maintainers.
